@@ -1,0 +1,32 @@
+{% extends "shop/base.html" %}
+{% block title %}Вхід — VeloHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+  <div class="col-lg-5 col-md-7">
+    <div class="text-center mb-4 mt-2">
+      <h1 class="fw-semibold" style="letter-spacing: -0.02em;">Вхід в акаунт.</h1>
+      <p class="text-muted mb-0">Поверніться до свого конфігуратора.</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold small text-muted text-uppercase">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+        <div class="invalid-feedback d-block fw-semibold">{% for e in field.errors %}{{ e }}{% endfor %}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-lg w-100 py-2">
+        Увійти
+      </button>
+      <div class="text-center small text-muted mt-4">
+        Ще не зареєстровані? <a href="{% url 'register' %}" class="text-dark fw-semibold text-decoration-none">Створити акаунт</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

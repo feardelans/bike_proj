@@ -1,0 +1,42 @@
+{% extends "shop/base.html" %}
+{% block title %}Реєстрація — VeloHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+  <div class="col-lg-5 col-md-7">
+    <div class="text-center mb-4 mt-2">
+      <h1 class="fw-semibold" style="letter-spacing: -0.02em;">Створіть акаунт.</h1>
+      <p class="text-muted mb-0">Декілька секунд - і ви з нами.</p>
+    </div>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold small text-muted text-uppercase">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+        <div class="invalid-feedback d-block fw-semibold">
+          {% for err in field.errors %}{{ err }}{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger fw-semibold">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="termsCheck">
+        <label class="form-check-label small text-muted" for="termsCheck">
+          Я погоджуюсь з умовами використання та політикою конфіденційності.
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg w-100 py-2">
+        Створити акаунт
+      </button>
+      <div class="text-center small text-muted mt-4">
+        Вже маєте акаунт? <a href="{% url 'login' %}" class="text-dark fw-semibold text-decoration-none">Увійти</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

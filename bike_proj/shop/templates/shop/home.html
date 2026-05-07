@@ -1,0 +1,73 @@
+{% extends "shop/base.html" %}
+{% block title %}VeloHub — Продаж велосипедів{% endblock %}
+
+{% block content %}
+<style>
+  .bike-card { padding: 1rem 1rem 1.2rem; }
+  .bike-preview {
+    height: 240px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .bike-title { margin-bottom: 0.4rem; }
+  .bike-desc { margin-bottom: 0.25rem; min-height: 2.2rem; }
+  .bike-price { margin-bottom: 0.75rem; }
+  @media (min-width: 768px) {
+    .bike-card { padding: 1.25rem 1.25rem 1.35rem; }
+  }
+</style>
+
+<section class="fade-in mb-5 text-center py-3">
+  <h1 class="display-2 fw-semibold mb-2" style="letter-spacing: -0.03em;">Велосипед під вас.</h1>
+  <p class="text-muted fs-4 mb-4">Зберіть свій звичайний або електричний велосипед.</p>
+  {% if user.is_authenticated %}
+  <a href="{% url 'order' %}" class="btn btn-primary px-4 py-2">Зібрати свій</a>
+  {% else %}
+  <a href="{% url 'register' %}" class="btn btn-primary px-4 py-2">Зібрати свій</a>
+  {% endif %}
+</section>
+
+<section class="pb-4">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card h-100 bike-card">
+        <div class="bike-preview" style="background: linear-gradient(135deg, #2f394d, #1f2738);">
+          <div class="text-center text-white">
+            <i class="bi bi-bicycle" style="font-size: 5rem; line-height: 1;"></i>
+            <div class="small mt-2 opacity-75">Regular Bike</div>
+          </div>
+        </div>
+        <h3 class="fw-semibold bike-title">Звичайний</h3>
+        <p class="text-muted bike-desc">Класика для міста та прогулянок.</p>
+        <div class="text-muted bike-price">Від 8 100 ₴</div>
+        {% if user.is_authenticated %}
+        <a href="{% url 'order' %}" class="text-decoration-none fw-semibold text-dark">Конфігурувати →</a>
+        {% else %}
+        <a href="{% url 'register' %}" class="text-decoration-none fw-semibold text-dark">Конфігурувати →</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100 bike-card">
+        <div class="bike-preview" style="background: linear-gradient(135deg, #0f1f4e, #214ba3);">
+          <div class="text-center text-white">
+            <i class="bi bi-lightning-charge-fill" style="font-size: 5rem; line-height: 1;"></i>
+            <div class="small mt-2 opacity-75">E-Bike</div>
+          </div>
+        </div>
+        <h3 class="fw-semibold bike-title">Електричний</h3>
+        <p class="text-muted bike-desc">З мотором та батареєю.</p>
+        <div class="text-muted bike-price">Від 25 650 ₴</div>
+        {% if user.is_authenticated %}
+        <a href="{% url 'order' %}" class="text-decoration-none fw-semibold text-dark">Конфігурувати →</a>
+        {% else %}
+        <a href="{% url 'register' %}" class="text-decoration-none fw-semibold text-dark">Конфігурувати →</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

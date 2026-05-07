@@ -1,0 +1,50 @@
+{% extends "shop/base.html" %}
+{% block title %}Мої замовлення — VeloHub{% endblock %}
+
+{% block content %}
+<section class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <div class="small text-uppercase text-muted fw-semibold mb-1">Profile</div>
+    <h2 class="fw-semibold mb-0">Ваші замовлення</h2>
+  </div>
+  <a href="{% url 'order' %}" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>Нове замовлення</a>
+</section>
+
+{% if orders %}
+<div class="row g-3 g-md-4">
+  {% for order in orders %}
+  <div class="col-12">
+    <div class="rounded-5 border p-3 p-md-4" style="background: #ededf0; border-color: #d8d8dd !important;">
+      <div class="row align-items-center g-3">
+        <div class="col-md-2 col-4">
+          <div class="rounded-4 overflow-hidden" style="background: #fff;">
+            <img src="{% if order.bike_type == 'electric' %}https://images.unsplash.com/photo-1544191696-15693f91fe0b?q=80&w=2070&auto=format&fit=crop{% else %}https://images.unsplash.com/photo-1485965120184-e220f721d03e?q=80&w=1974&auto=format&fit=crop{% endif %}" alt="bike" class="img-fluid w-100" style="height: 90px; object-fit: cover;">
+          </div>
+        </div>
+        <div class="col-md-7 col-8">
+          <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+            <h4 class="h5 fw-semibold mb-0">{{ order.get_bike_type_display }}</h4>
+            <span class="badge {% if order.bike_type == 'electric' %}text-bg-primary{% else %}text-bg-secondary{% endif %} small">{{ order.created_at|date:"d.m.Y" }}</span>
+          </div>
+          <div class="small text-muted mb-1">{{ order.frame }} · {{ order.wheel_size }} · {{ order.gears }} передач · {{ order.color }}</div>
+          <div class="small text-muted">№ VB-{{ order.created_at|date:"y" }}{{ order.pk }} · Створено: {{ order.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        <div class="col-md-3 text-md-end">
+          <div class="fs-3 fw-bold">{{ order.price }} ₴</div>
+          <div class="small text-muted">Деталі →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="rounded-5 border p-5 text-center" style="background: #fbfbfd; border-color: #e5e5ea !important;">
+  <span style="font-size:4rem;">🚲</span>
+  <h4 class="mt-3 fw-semibold">Поки що немає замовлень</h4>
+  <p class="text-muted">Створіть першу конфігурацію велосипеда за хвилину.</p>
+  <a href="{% url 'order' %}" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>Замовити велосипед</a>
+</div>
+{% endif %}
+{% endblock %}

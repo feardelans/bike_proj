@@ -1,0 +1,281 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Замовити велосипед — VeloHub{% endblock %}
+
+{% block content %}
+<style>
+    .picker-title { font-size: 0.78rem; letter-spacing: 0.05em; color: #666; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase; }
+    .picker-grid { display: grid; gap: 0.6rem; }
+    .picker-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .picker-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .picker-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .picker-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d1d1d6;
+      background: #f0f0f2;
+      border-radius: 18px;
+      padding: 0.8rem 0.9rem;
+      color: #111;
+      transition: all .18s ease;
+      line-height: 1.2;
+      font-weight: 500;
+    }
+    .picker-btn:hover { background: #ebebef; }
+    .picker-btn.active {
+      border-color: #111827;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px #111827;
+    }
+    .picker-btn small { display: block; color: #666; margin-top: 0.25rem; font-size: 0.74rem; font-weight: 400; }
+    .color-dot {
+      width: 14px; height: 14px; border-radius: 999px; display: inline-block; margin-right: 0.45rem; vertical-align: -2px; border: 1px solid rgba(0,0,0,.15);
+    }
+    @media (max-width: 992px) {
+      .picker-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>
+
+<div class="fade-in">
+    <div class="text-center mb-4">
+        <h1 class="display-4 fw-semibold mb-1" style="letter-spacing: -0.03em;">Зберіть свій велосипед</h1>
+        <p class="text-muted fs-5">Кожен крок - це ваш вибір.</p>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+            <form method="post" novalidate id="orderForm">
+                {% csrf_token %}
+                <div class="d-none">
+                    {{ form.bike_type }}
+                    {{ form.frame }}
+                    {{ form.wheel_size }}
+                    {{ form.gears }}
+                    {{ form.color }}
+                    {{ form.battery_capacity }}
+                    {{ form.motor_power }}
+                    {{ form.max_range }}
+                </div>
+
+                <div class="mb-4">
+                    <div class="picker-title">Тип</div>
+                    <div class="picker-grid two">
+                        {% for value, label in form.bike_type.field.choices %}
+                        <button type="button" class="picker-btn" data-target="bikeTypeSelect" data-value="{{ value }}">
+                            {{ label }}
+                            <small>{% if value == 'regular' %}Класика для міста{% else %}З мотором та батареєю{% endif %}</small>
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="picker-title">Рама</div>
+                    <div class="picker-grid three">
+                        {% for value, label in form.frame.field.choices %}
+                        <button type="button" class="picker-btn" data-target="frameSelect" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="picker-title">Розмір коліс</div>
+                    <div class="picker-grid three">
+                        {% for value, label in form.wheel_size.field.choices %}
+                        <button type="button" class="picker-btn" data-target="wheelSelect" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="picker-title">Кількість передач</div>
+                    <div class="picker-grid four">
+                        {% for value, label in form.gears.field.choices %}
+                        <button type="button" class="picker-btn" data-target="gearSelect" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="picker-title">Колір</div>
+                    <div class="picker-grid three">
+                        {% for value, label in form.color.field.choices %}
+                        <button type="button" class="picker-btn" data-target="colorSelect" data-value="{{ value }}">
+                            <span class="color-dot" style="background:{% if value == 'Чорний' %}#2f2f34{% elif value == 'Білий' %}#f4f4f2{% elif value == 'Червоний' %}#c0392b{% elif value == 'Синій' %}#294a7a{% else %}#4f6b3a{% endif %};"></span>{{ label }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div id="electricFields" class="hidden mb-4">
+                    <div class="picker-title">Електромодуль</div>
+                    <div class="mb-3">
+                      <div class="small text-muted mb-2">Батарея</div>
+                      <div class="picker-grid three">
+                        {% for value, label in form.battery_capacity.field.choices %}
+                        <button type="button" class="picker-btn" data-target="batterySelect" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <div class="small text-muted mb-2">Мотор</div>
+                      <div class="picker-grid three">
+                        {% for value, label in form.motor_power.field.choices %}
+                        <button type="button" class="picker-btn" data-target="motorSelect" data-value="{{ value }}">{{ label }}</button>
+                        {% endfor %}
+                      </div>
+                    </div>
+                </div>
+
+                {% for field in form %}
+                    {% if field.errors %}
+                    <div class="alert alert-danger py-2 small fw-medium mb-2">
+                        {{ field.label }}: {% for e in field.errors %}{{ e }}{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="position-sticky" style="top: 80px;">
+                <div class="rounded-5 border p-4 p-md-5" style="background: #ececef; border-color: #d7d7dc !important;">
+                    <div class="small text-uppercase fw-semibold text-muted mb-2">Ваш велосипед</div>
+                    <h3 class="fw-semibold mb-4 d-flex align-items-center gap-2"><span id="bikeEmoji">🚲</span> <span id="summaryType">Звичайний</span></h3>
+                    <div class="row g-2 small mb-4">
+                        <div class="col-6 text-muted">Тип</div><div class="col-6 text-end fw-semibold" id="summaryBikeType">-</div>
+                        <div class="col-6 text-muted">Рама</div><div class="col-6 text-end fw-semibold" id="summaryFrame">-</div>
+                        <div class="col-6 text-muted">Колеса</div><div class="col-6 text-end fw-semibold" id="summaryWheel">-</div>
+                        <div class="col-6 text-muted">Передачі</div><div class="col-6 text-end fw-semibold" id="summaryGear">-</div>
+                        <div class="col-6 text-muted">Колір</div><div class="col-6 text-end fw-semibold" id="summaryColor">-</div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-muted">Орієнтовна вартість</span>
+                        <span class="fs-1 fw-bold"><span id="totalPrice">0</span> ₴</span>
+                    </div>
+                    <button type="submit" form="orderForm" class="btn btn-primary btn-lg w-100">Підтвердити замовлення</button>
+                    <div class="text-center text-muted small mt-2">Безкоштовна доставка по Україні</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const select = document.getElementById('bikeTypeSelect');
+const electricFields = document.getElementById('electricFields');
+const emoji = document.getElementById('bikeEmoji');
+const priceDisplay = document.getElementById('totalPrice');
+
+// Elements
+const frameSelect = document.getElementById('frameSelect');
+const wheelSelect = document.getElementById('wheelSelect');
+const gearSelect = document.getElementById('gearSelect');
+const motorSelect = document.getElementById('motorSelect');
+const batterySelect = document.getElementById('batterySelect');
+const rangeSelect = document.getElementById('rangeSelect');
+const colorSelect = document.getElementById('colorSelect');
+const summaryType = document.getElementById('summaryType');
+const summaryBikeType = document.getElementById('summaryBikeType');
+const summaryFrame = document.getElementById('summaryFrame');
+const summaryWheel = document.getElementById('summaryWheel');
+const summaryGear = document.getElementById('summaryGear');
+const summaryColor = document.getElementById('summaryColor');
+const pickerButtons = document.querySelectorAll('.picker-btn');
+
+function markActiveButtons(selectId, value) {
+  document.querySelectorAll(`.picker-btn[data-target="${selectId}"]`).forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.value === value);
+  });
+}
+
+function setValue(selectId, value) {
+  const field = document.getElementById(selectId);
+  if (!field) return;
+  field.value = value;
+  markActiveButtons(selectId, value);
+  field.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function calculatePrice() {
+  let price = 0;
+  const isElectric = select.value === 'electric';
+
+  // Base price
+  price += isElectric ? 4000 : 2000;
+
+  // Frame
+  const frame = frameSelect.value;
+  if (frame === 'Карбонова') price += isElectric ? 18000 : 15000;
+  else if (frame === 'Алюмінієва') price += isElectric ? 10000 : 8000;
+  else price += isElectric ? 6000 : 5000;
+
+  // Wheels
+  const wheels = wheelSelect.value;
+  if (wheels === '29"') price += isElectric ? 2500 : 2000;
+  else if (wheels === '27.5"') price += isElectric ? 2000 : 1500;
+  else price += isElectric ? 1500 : 1000;
+
+  // Gears
+  const gears = parseInt(gearSelect.value) || 0;
+  price += gears * (isElectric ? 150 : 100);
+
+  // Electric components
+  if (isElectric) {
+    const motor = motorSelect.value;
+    if (motor === '500 Вт') price += 12000;
+    else if (motor === '350 Вт') price += 9000;
+    else price += 7000;
+
+    const battery = batterySelect.value;
+    if (battery === '630 Вт·год') price += 15000;
+    else if (battery === '500 Вт·год') price += 10000;
+    else price += 7000;
+  }
+
+  // Format with spaces (e.g. 15 000)
+  priceDisplay.textContent = price.toLocaleString('uk-UA');
+  summaryBikeType.textContent = isElectric ? 'Електричний' : 'Звичайний';
+  summaryType.textContent = isElectric ? 'Електричний' : 'Звичайний';
+  summaryFrame.textContent = frameSelect.value || '-';
+  summaryWheel.textContent = wheelSelect.value || '-';
+  summaryGear.textContent = gearSelect.value || '-';
+  summaryColor.textContent = colorSelect?.value || '-';
+}
+
+function toggleElectric() {
+  if (select.value === 'electric') {
+    electricFields.classList.remove('hidden'); // Змінено з d-none на hidden
+    emoji.textContent = '⚡';
+    if (rangeSelect) rangeSelect.value = '40 км';
+  } else {
+    electricFields.classList.add('hidden'); // Змінено з d-none на hidden
+    emoji.textContent = '🚲';
+  }
+  markActiveButtons('bikeTypeSelect', select.value);
+  calculatePrice();
+}
+
+pickerButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    setValue(btn.dataset.target, btn.dataset.value);
+  });
+});
+
+// Add event listeners to all inputs
+[select, frameSelect, wheelSelect, gearSelect, motorSelect, batterySelect, rangeSelect, colorSelect].forEach(el => {
+  if(el) el.addEventListener('change', calculatePrice);
+});
+
+['bikeTypeSelect', 'frameSelect', 'wheelSelect', 'gearSelect', 'colorSelect', 'batterySelect', 'motorSelect'].forEach(id => {
+  const field = document.getElementById(id);
+  if (field) markActiveButtons(id, field.value);
+});
+
+select.addEventListener('change', toggleElectric);
+toggleElectric(); // Initialization
+</script>
+{% endblock %}
